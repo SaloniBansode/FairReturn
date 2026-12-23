@@ -21,5 +21,14 @@ const returnRequestSchema = new mongoose.Schema({
 
 returnRequestSchema.index({ customerId: 1, submittedAt: -1 })
 returnRequestSchema.index({ returnStatus: 1, submittedAt: -1 })
+returnRequestSchema.index(
+  { orderId: 1, productId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      returnStatus: { $in: ['requested', 'under_review', 'inspection', 'appealed'] },
+    },
+  },
+)
 
 export default mongoose.models.ReturnRequest || mongoose.model('ReturnRequest', returnRequestSchema)

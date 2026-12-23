@@ -99,6 +99,26 @@ export const orderStatusSchema = z.object({
   orderStatus: z.enum(['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']),
 }).strict()
 
+export const returnRequestCreateSchema = z.object({
+  orderId: objectIdSchema,
+  productId: objectIdSchema,
+  reason: z.enum([
+    'wrong_size',
+    'wrong_product',
+    'damaged',
+    'defective',
+    'missing_accessories',
+    'not_as_described',
+    'change_of_mind',
+    'other',
+  ]),
+  description: z.string().trim().max(5000).optional().default(''),
+}).strict()
+
+export const returnStatusUpdateSchema = z.object({
+  returnStatus: z.enum(['under_review', 'approved', 'rejected']),
+}).strict()
+
 export const objectIdParamSchema = z.object({
   id: objectIdSchema,
 })
