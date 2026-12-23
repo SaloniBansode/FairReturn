@@ -39,6 +39,17 @@ restores its reserved stock.
 - `GET /api/orders`, `GET /api/orders/:id`, `POST /api/orders`
 - `PATCH /api/orders/:id/status`
 
+## Return requests
+
+Customers can request a return for an item in their own delivered order when an
+active seller-specific or category return policy applies and its return window has
+not expired. An active request cannot be duplicated for the same order item.
+Customers can view their return history; sellers can view requests for their own
+products and move requests from requested to under review, approved, or rejected.
+
+- `GET /api/returns`, `POST /api/returns`, `GET /api/returns/:id`
+- `PATCH /api/returns/:id/status` (seller only)
+
 To run only the backend API:
 
 ```bash

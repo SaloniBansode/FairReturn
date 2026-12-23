@@ -298,16 +298,179 @@ export function OrdersPage() {
 }
 
 export function ReturnsPage() {
+  const { user } = useAuth()
+  const [returnRequests, setReturnRequests] = useState([])
+  const [orders, setOrders] = useState([])
+  const [selectedItem, setSelectedItem] = useState('')
+  const [reason, setReason] = useState('damaged')
+  const [description, setDescription] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [updatingId, setUpdatingId] = useState('')
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  async function loadReturnData() {
+    setLoading(true)
+    setError('')
+    try {
+      const [returnsResponse, ordersResponse] = await Promise.all([
+        api.get('/returns'),
+        user.role === 'customer' ? api.get('/orders') : Promise.resolve(null),
+      ])
+      const requests = returnsResponse.data.data.returnRequests
+      setReturnRequests(requests)
+      setOrders(ordersResponse?.data.data.orders || [])
+      setSelectedItem(current => {
+        if (current) return current
+        const activeItems = new Set(requests
+          .filter(request => ['requested', 'under_review', 'inspection', 'appealed'].includes(request.returnStatus))
+          .map(request => `${request.orderId?._id || request.orderId}:${request.productId?._id || request.productId}`))
+        const firstItem = (ordersResponse?.data.data.orders || [])
+          .filter(order => order.orderStatus === 'delivered')
+          .flatMap(order => order.products
+            .filter(item => item.productId)
+            .map(item => ({ orderId: order._id, productId: item.productId._id })))
+          .find(item => !activeItems.has(`${item.orderId}:${item.productId}`))
+        return firstItem ? `${firstItem.orderId}:${firstItem.productId}` : ''
+      })
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError, 'Unable to load return requests.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { loadReturnData() }, [])
+
+  const activeItems = new Set(returnRequests
+    .filter(request => ['requested', 'under_review', 'inspection', 'appealed'].includes(request.returnStatus))
+    .map(request => `${request.orderId?._id || request.orderId}:${request.productId?._id || request.productId}`))
+  const eligibleItems = orders
+    .filter(order => order.orderStatus === 'delivered')
+    .flatMap(order => order.products
+      .filter(item => item.productId)
+      .map(item => ({
+        key: `${order._id}:${item.productId._id}`,
+        order,
+        product: item.productId,
+      })))
+    .filter(item => !activeItems.has(item.key))
+
+  async function submitReturn(event) {
+    event.preventDefault()
+    const [orderId, productId] = selectedItem.split(':')
+    if (!orderId || !productId) return
+    setSubmitting(true)
+    setError('')
+    setMessage('')
+    try {
+      await api.post('/returns', { orderId, productId, reason, description })
+      setMessage('Return request submitted successfully.')
+      setDescription('')
+      setSelectedItem('')
+      await loadReturnData()
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError, 'Unable to submit the return request.'))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function updateStatus(returnRequest, returnStatus) {
+    setUpdatingId(returnRequest._id)
+    setError('')
+    setMessage('')
+    try {
+      await api.patch(`/returns/${returnRequest._id}/status`, { returnStatus })
+      setMessage(`Return request updated to ${returnStatus.replace('_', ' ')}.`)
+      await loadReturnData()
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError, 'Unable to update the return request.'))
+    } finally {
+      setUpdatingId('')
+    }
+  }
+
+  const reasons = [
+    ['wrong_size', 'Wrong size'],
+    ['wrong_product', 'Wrong product'],
+    ['damaged', 'Damaged'],
+    ['defective', 'Defective'],
+    ['missing_accessories', 'Missing accessories'],
+    ['not_as_described', 'Not as described'],
+    ['change_of_mind', 'Change of mind'],
+    ['other', 'Other'],
+  ]
+  const statusTone = status => ({
+    requested: 'amber',
+    under_review: 'blue',
+    approved: 'green',
+    rejected: 'red',
+    inspection: 'blue',
+    completed: 'green',
+    appealed: 'amber',
+    cancelled: 'slate',
+  }[status] || 'slate')
+
   return <>
-    <PageHeader title="Return requests" description="Review evidence and status through a transparent workflow." action={<Button as="a" onClick={() => document.getElementById('new-return')?.scrollIntoView()}><Plus size={16}/>New request</Button>} />
-    <div className="mb-5 grid gap-4 md:grid-cols-3">
-      {[['Pending',12,'amber'],['Under inspection',8,'blue'],['Completed',31,'green']].map(([label,count,tone]) => <Card key={label} className="p-4"><p className="text-sm text-slate-500">{label}</p><Badge tone={tone}>{count} sample</Badge></Card>)}
-    </div>
-    <TableCard headers={['Return','Product','Reason','Date','Status']} rows={[
-      ['FR-1048','Canvas trainers','Damaged received','Jun 20',<Badge tone="amber">Under inspection</Badge>],
-      ['FR-1042','Wireless earbuds','Missing accessories','Jun 19',<Badge tone="blue">Evidence review</Badge>],
-      ['FR-1031','Linen shirt','Wrong size','Jun 14',<Badge tone="green">Approved</Badge>],
-    ]} />
+    <PageHeader
+      title="Return requests"
+      description={user.role === 'customer'
+        ? 'Submit and track returns for your delivered orders.'
+        : user.role === 'seller'
+          ? 'Review return requests for products in your catalogue.'
+          : 'View return requests across the platform.'}
+    />
+    {message && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
+    {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+
+    {user.role === 'customer' && <Card className="mb-5 p-5">
+      <h2 className="font-semibold">Request a return</h2>
+      {eligibleItems.length === 0
+        ? <p className="mt-2 text-sm text-slate-500">No eligible delivered order items are available for return.</p>
+        : <form onSubmit={submitReturn} className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className="text-sm font-medium sm:col-span-2">Delivered order item
+            <select required value={selectedItem} onChange={event => setSelectedItem(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2">
+              <option value="">Select an order item</option>
+              {eligibleItems.map(item => <option key={item.key} value={item.key}>{item.order.orderNumber} · {item.product.name}</option>)}
+            </select>
+          </label>
+          <label className="text-sm font-medium">Reason
+            <select value={reason} onChange={event => setReason(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2">
+              {reasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="text-sm font-medium">Description
+            <textarea maxLength={5000} value={description} onChange={event => setDescription(event.target.value)} className="mt-1 min-h-20 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="Add relevant details (optional)" />
+          </label>
+          <div className="sm:col-span-2"><Button type="submit" disabled={submitting || !selectedItem}>{submitting ? 'Submitting…' : 'Submit return request'}</Button></div>
+        </form>}
+    </Card>}
+
+    {loading ? <p role="status" className="py-10 text-center text-sm text-slate-500">Loading return requests…</p>
+      : returnRequests.length === 0 ? <Card className="p-8 text-center text-sm text-slate-500">No return requests found.</Card>
+        : <div className="space-y-4">{returnRequests.map(returnRequest => {
+          const canReview = user.role === 'seller' && ['requested', 'under_review'].includes(returnRequest.returnStatus)
+          const nextStatuses = returnRequest.returnStatus === 'requested'
+            ? ['under_review', 'approved', 'rejected']
+            : returnRequest.returnStatus === 'under_review' ? ['approved', 'rejected'] : []
+          return <Card key={returnRequest._id} className="p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 className="font-semibold text-slate-900">{returnRequest.productId?.name || 'Product'} · {returnRequest.orderId?.orderNumber || 'Order'}</h2>
+                <p className="mt-1 text-sm text-slate-500">{user.role === 'seller' && `${returnRequest.customerId?.name || 'Customer'} · `}{reasons.find(([value]) => value === returnRequest.reason)?.[1] || returnRequest.reason} · {new Date(returnRequest.submittedAt).toLocaleDateString()}</p>
+              </div>
+              <Badge tone={statusTone(returnRequest.returnStatus)}>{returnRequest.returnStatus.replaceAll('_', ' ')}</Badge>
+            </div>
+            {returnRequest.description && <p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">{returnRequest.description}</p>}
+            {canReview && <div className="mt-4 flex flex-wrap gap-2">
+              {nextStatuses.map(status => <Button key={status} variant={status === 'rejected' ? 'danger' : 'secondary'} disabled={updatingId === returnRequest._id} onClick={() => updateStatus(returnRequest, status)}>
+                {updatingId === returnRequest._id ? 'Updating…' : status.replace('_', ' ')}
+              </Button>)}
+            </div>}
+          </Card>
+        })}</div>}
   </>
 }
 
