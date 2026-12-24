@@ -68,3 +68,24 @@ See `.env.example` for backend and frontend variables. API keys, JWT secrets, da
 credentials, and email credentials must remain in server-side environment variables.
 AI provider settings are reserved for a later phase; no AI verification is active in
 this API foundation.
+
+## Deployment
+
+The root `vercel.json` sends direct SPA routes (for example, `/register`) to the
+frontend entry point. When deploying the frontend and API on different origins, set
+the frontend build variable `VITE_API_URL` to the backend API URL, including `/api`
+(for example, `https://api.example.com/api`), and set the backend `CORS_ORIGIN` to
+the exact frontend origin (for example, `https://fairreturn.example.com`). Multiple
+allowed frontend origins can be comma-separated. If `VITE_API_URL` is unset, the
+frontend calls the same-origin `/api`, so configure a same-origin API proxy in that
+deployment. Rebuild the frontend after changing `VITE_API_URL`.
+
+## Verification
+
+Run `npm test`, `npx playwright test`, and `npm run build --workspace frontend`.
+Playwright writes its HTML report to `playwright-report/index.html` and JSON results
+to `playwright-report/results.json`; the report separates the `mocked` and
+`real-readonly` projects. Real checks are skipped unless `FAIRRETURN_E2E_API_URL`
+points to a local nonproduction API. The dashboard check additionally needs
+`FAIRRETURN_E2E_READONLY_TOKEN` for an isolated customer, seller, or admin test
+account. These checks only issue GET requests; do not provide production credentials.

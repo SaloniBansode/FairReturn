@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronRight } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 
 export function Button({ children, variant = 'primary', className = '', as, to, ...props }) {
   const styles = {
@@ -13,8 +13,8 @@ export function Button({ children, variant = 'primary', className = '', as, to, 
   return <button className={classes} {...props}>{children}</button>
 }
 
-export function Card({ children, className = '' }) {
-  return <div className={`rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.03)] ${className}`}>{children}</div>
+export function Card({ children, className = '', ...props }) {
+  return <div {...props} className={`rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.03)] ${className}`}>{children}</div>
 }
 
 export function Badge({ children, tone = 'blue' }) {
@@ -56,24 +56,35 @@ export function StatCard({ label, value, icon: Icon, tone = 'blue', note }) {
   )
 }
 
-export function TableCard({ title, headers, rows, actionLabel = 'View' }) {
+export function TableCard({ title, headers, rows }) {
   return (
     <Card className="overflow-hidden">
       {title && <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-900">{title}</h2></div>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-left">
           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>{headers.map(header => <th key={header} className="px-5 py-3 font-semibold">{header}</th>)}<th className="px-5 py-3" /></tr>
+            <tr>{headers.map(header => <th key={header} className="px-5 py-3 font-semibold">{header}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map((row, index) => (
               <tr key={index} className="text-sm text-slate-600 hover:bg-slate-50/70">
                 {row.map((cell, cellIndex) => <td key={cellIndex} className="px-5 py-4">{cell}</td>)}
-                <td className="px-5 py-4 text-right"><button onClick={() => window.alert(`Sample UI preview: opening ${actionLabel.toLowerCase()} details.`)} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700">{actionLabel}<ChevronRight size={15} /></button></td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+    </Card>
+  )
+}
+
+export function UnavailableNotice({ title, message }) {
+  return (
+    <Card className="flex items-start gap-3 border-amber-200 bg-amber-50 p-5 text-amber-950" role="status">
+      <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-700" />
+      <div>
+        <h2 className="font-semibold">{title}</h2>
+        <p className="mt-1 text-sm leading-6 text-amber-900">{message}</p>
       </div>
     </Card>
   )

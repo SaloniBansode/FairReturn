@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Camera, Eye, FileSearch, Pencil, Plus, ShoppingCart, Trash2, Upload } from 'lucide-react'
-import { Badge, Button, Card, PageHeader, TableCard } from '../components/UI'
+import { Eye, Pencil, Plus, ShoppingCart, Trash2 } from 'lucide-react'
+import { Badge, Button, Card, PageHeader, UnavailableNotice } from '../components/UI'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../services/api'
 import { apiErrorMessage } from '../services/apiError'
@@ -476,84 +476,70 @@ export function ReturnsPage() {
 
 export function AIVerificationPage() {
   return <>
-    <PageHeader title="AI verification" description="Assistance preview only. No AI provider or decision-making is active." />
-    <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-      <Card className="p-6">
-        <div className="flex items-start gap-3"><span className="rounded-lg bg-blue-50 p-2 text-blue-700"><FileSearch size={20}/></span><div><h2 className="font-bold">Verification report</h2><p className="mt-1 text-sm text-slate-500">FR-1048 sample report</p></div></div>
-        <div className="mt-6 space-y-3">
-          {['Product identity appears consistent','No invoice OCR data available','Potential visible damage requires manual confirmation','Missing accessory evidence was not supplied'].map((item,index)=><div key={item} className="flex items-start gap-3 rounded-lg border border-slate-100 p-3 text-sm text-slate-600"><AlertTriangle size={16} className={index===2?'mt-0.5 text-amber-600':'mt-0.5 text-slate-400'} /><span>{item}</span></div>)}
-        </div>
-      </Card>
-      <Card className="p-6">
-        <h2 className="font-bold">Recommendation</h2><Badge tone="amber">Manual inspection required</Badge>
-        <p className="mt-4 text-sm leading-6 text-slate-600">AI assistance cannot determine dishonesty or make a final rejection. A qualified reviewer should examine available evidence and policy context.</p>
-        <div className="mt-5 border-t border-slate-100 pt-5"><p className="text-xs font-bold uppercase tracking-wide text-slate-400">Uncertainty</p><p className="mt-2 text-sm text-slate-600">Image quality and limited comparison records reduce confidence.</p></div>
-      </Card>
-    </div>
+    <PageHeader title="AI verification" />
+    <UnavailableNotice
+      title="AI verification unavailable"
+      message="No AI provider or verification workflow is active. This page does not analyze evidence or make recommendations."
+    />
   </>
 }
 
 export function InspectionPage() {
-  const [complete, setComplete] = useState(false)
   return <>
-    <PageHeader title="Return inspection" description="Record condition and evidence for an assigned return." action={<Button variant="secondary" onClick={() => setComplete(false)}><Camera size={16}/>Upload photos</Button>} />
-    {complete && <div className="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">Sample inspection report saved locally for this UI preview.</div>}
-    <div className="grid gap-5 lg:grid-cols-2">
-      <Card className="p-5"><h2 className="font-bold">Inspection checklist</h2><div className="mt-5 space-y-4">{['Item identity verified','Original packaging present','Accessories checked','Visible damage recorded'].map(label => <label key={label} className="flex items-center gap-3 text-sm text-slate-700"><input type="checkbox" className="size-4 accent-blue-600"/>{label}</label>)}</div></Card>
-      <Card className="p-5"><h2 className="font-bold">Inspector notes</h2><textarea className="mt-4 h-32 w-full resize-none rounded-lg border border-slate-200 p-3 text-sm" placeholder="Document observations and uncertainty..." /><Button className="mt-4" onClick={() => setComplete(true)}>Submit sample report</Button></Card>
-    </div>
+    <PageHeader title="Return inspection" />
+    <UnavailableNotice
+      title="Inspection workflow unavailable"
+      message="Inspection assignments, evidence uploads, and report submission are not implemented. Nothing entered here would be saved."
+    />
   </>
 }
 
 export function AppealsPage() {
   return <>
-    <PageHeader title="Appeals" description="Review disputed decisions and request human consideration." action={<Button onClick={() => window.alert('Sample UI: appeal form would open here.') }><Plus size={16}/>Create appeal</Button>} />
-    <TableCard headers={['Appeal','Decision','Reason','Review status']} rows={[
-      ['APP-318','FR-1048','Additional evidence supplied',<Badge tone="amber">Human review</Badge>],
-      ['APP-301','FR-1024','Policy applicability disputed',<Badge tone="green">Resolved</Badge>],
-    ]} />
+    <PageHeader title="Appeals" />
+    <UnavailableNotice
+      title="Appeals unavailable"
+      message="Appeal creation, review, and listing are not implemented. No appeal records or actions are available."
+    />
   </>
 }
 
 export function NotificationsPage() {
-  const [items, setItems] = useState([
-    ['Return evidence received','FR-1048 has new customer evidence.','10 min ago',true],
-    ['Inspection assigned','Inspection INS-208 is ready for review.','1 hour ago',true],
-    ['Decision updated','FR-1031 was approved.','Yesterday',false],
-  ])
   return <>
-    <PageHeader title="Notifications" action={<Button variant="secondary" onClick={() => setItems(rows => rows.map(row => [row[0],row[1],row[2],false]))}>Mark all read</Button>} />
-    <Card className="divide-y divide-slate-100">{items.map(([title,detail,time,unread],index)=><button key={title} onClick={() => setItems(rows => rows.map((row,i)=>i===index?[row[0],row[1],row[2],false]:row))} className="flex w-full items-start gap-3 p-5 text-left hover:bg-slate-50"><span className={`mt-2 size-2 rounded-full ${unread?'bg-blue-600':'bg-slate-200'}`}/><div className="flex-1"><p className="font-semibold text-slate-900">{title}</p><p className="mt-1 text-sm text-slate-500">{detail}</p></div><span className="text-xs text-slate-400">{time}</span></button>)}</Card>
+    <PageHeader title="Notifications" />
+    <UnavailableNotice
+      title="Notifications unavailable"
+      message="The notification service is not implemented. There are no notifications to display or mark as read."
+    />
   </>
 }
 
 export function AuditLogsPage() {
   return <>
-    <PageHeader title="Audit logs" description="Immutable activity history is planned for backend integration." />
-    <TableCard headers={['Timestamp','Actor','Action','Entity']} rows={[
-      ['2026-06-20 14:32','Customer A','Submitted evidence','FR-1048'],
-      ['2026-06-20 13:18','Inspector J','Assigned inspection','INS-208'],
-      ['2026-06-19 09:44','Seller M','Reviewed evidence','FR-1042'],
-    ]} />
+    <PageHeader title="Audit logs" />
+    <UnavailableNotice
+      title="Audit log unavailable"
+      message="Audit-log listing is not implemented, so this page cannot show activity history."
+    />
   </>
 }
 
 export function ReportsPage() {
   return <>
-    <PageHeader title="Reports" description="Operational reports and export previews." action={<Button onClick={() => window.alert('Sample UI: report export started.') }><Upload size={16}/>Export report</Button>} />
-    <div className="grid gap-4 md:grid-cols-3">
-      {['Return trends','Category analysis','Financial impact'].map(title => <Card key={title} className="p-5"><h2 className="font-bold">{title}</h2><p className="mt-2 text-sm text-slate-500">Preview report generated from sample UI data.</p><Button variant="secondary" className="mt-5" onClick={() => window.alert(`Sample UI: ${title} report opened.`)}>Open report</Button></Card>)}
-    </div>
+    <PageHeader title="Reports" />
+    <UnavailableNotice
+      title="Reports unavailable"
+      message="Report generation and export are not implemented. No sample reports are shown or downloaded."
+    />
   </>
 }
 
 export function UserManagementPage() {
   return <>
-    <PageHeader title="Users and roles" action={<Button onClick={() => window.alert('Sample UI: invite form would open here.') }><Plus size={16}/>Invite user</Button>} />
-    <TableCard headers={['Name','Email','Role','Status']} rows={[
-      ['Alex Morgan','alex@example.com','Customer',<Badge tone="green">Active</Badge>],
-      ['Metro Retail','seller@example.com','Seller',<Badge tone="green">Active</Badge>],
-      ['Jamie Chen','inspector@example.com','Inspector',<Badge tone="amber">Pending setup</Badge>],
-    ]} />
+    <PageHeader title="Users and roles" />
+    <UnavailableNotice
+      title="User management unavailable"
+      message="User listing, invitations, and role updates are not implemented. No sample accounts or controls are shown."
+    />
   </>
 }
