@@ -5,7 +5,6 @@ import {
   ReceiptText, RotateCcw, SearchCheck, ShieldAlert, Users, ScrollText,
   BarChart3, FileSearch, X,
 } from 'lucide-react'
-import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 
 const navigationByRole = {
@@ -52,10 +51,8 @@ const navigationByRole = {
 
 export default function DashboardLayout() {
   const [open, setOpen] = useState(false)
-  const { notifications } = useApp()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const unread = notifications.filter(item => item.unread).length
   const navigation = navigationByRole[user.role] || []
   const initials = user.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
   const signOut = async () => {
@@ -105,7 +102,6 @@ export default function DashboardLayout() {
             <span className="hidden text-sm font-medium capitalize text-slate-500 sm:inline">{user.role}</span>
             <NavLink to="/notifications" className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications">
               <Bell size={20} />
-              {unread > 0 && <span className="absolute right-1 top-1 size-2 rounded-full bg-red-500 ring-2 ring-white" />}
             </NavLink>
             <NavLink to="/profile" aria-label="Your profile" className="flex size-9 items-center justify-center rounded-full bg-navy-900 text-sm font-bold text-white">{initials}</NavLink>
           </div>

@@ -9,6 +9,7 @@ import appealsRoutes from './appeals.routes.js'
 import notificationsRoutes from './notifications.routes.js'
 import reportsRoutes from './reports.routes.js'
 import adminRoutes from './admin.routes.js'
+import dashboardRoutes from './dashboard.routes.js'
 
 const router = Router()
 
@@ -22,5 +23,6 @@ router.use('/appeals', appealsRoutes)
 router.use('/notifications', notificationsRoutes)
 router.use('/reports', reportsRoutes)
 router.use('/admin', adminRoutes)
+router.use('/dashboard', dashboardRoutes)
 
 export default router

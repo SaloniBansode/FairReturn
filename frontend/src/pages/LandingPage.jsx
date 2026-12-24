@@ -28,17 +28,22 @@ export default function LandingPage() {
             </div>
           </div>
           <Card className="p-5 shadow-xl shadow-slate-200/60 sm:p-8">
-            <div className="flex items-center justify-between">
-              <div><p className="text-sm text-slate-500">Return overview</p><p className="mt-1 text-xl font-bold">FR-2026-1048</p></div>
-              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">Under review</span>
+            <h2 className="text-lg font-bold text-slate-900">Available workflows</h2>
+            <div className="mt-5 space-y-3">
+              {[
+                ['Product orders', 'Orders use live catalogue prices and inventory.'],
+                ['Return eligibility', 'Return requests are checked against active policies.'],
+                ['Seller review', 'Sellers can review and update eligible return requests.'],
+              ].map(([title, description]) => (
+                <div key={title} className="rounded-lg border border-slate-100 p-4">
+                  <p className="font-semibold text-slate-800">{title}</p>
+                  <p className="mt-1 text-sm text-slate-500">{description}</p>
+                </div>
+              ))}
             </div>
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              {[['Evidence', 'Submitted', 'text-blue-700'], ['AI assistance', 'Reviewing', 'text-amber-700'], ['Decision', 'Human review', 'text-slate-700']].map(([title, status, color]) =>
-                <div key={title} className="rounded-lg border border-slate-100 p-3"><p className="text-xs text-slate-400">{title}</p><p className={`mt-2 text-sm font-bold ${color}`}>{status}</p></div>)}
-            </div>
-            <div className="mt-5 rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-              AI findings are recommendations. Inspectors and authorized reviewers make final decisions with evidence and policy context.
-            </div>
+            <p className="mt-5 rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+              AI verification, inspections, appeals, and reports are not available yet.
+            </p>
           </Card>
         </div>
       </section>
